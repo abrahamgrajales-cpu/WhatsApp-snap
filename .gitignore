@@ -1,0 +1,5 @@
+# WhatsApp chat exports are personal data - never commit them
+_chat.txt
+*chat*.zip
+WhatsApp Chat*.txt
+WhatsApp Chat*.zip

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Chat, By the Numbers</title>
+<meta name="description" content="A romantic, data-rich snapshot of your WhatsApp conversation.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💗</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="hearts-layer" aria-hidden="true" id="heartsLayer"></div>
+
+<header class="topbar">
+  <div class="brand">💗 <span>Our Chat, By the Numbers</span></div>
+  <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+</header>
+
+<!-- ───────────────────────── LANDING ───────────────────────── -->
+<main id="landing" class="landing">
+  <section class="hero">
+    <h1>Turn your love story into a <span class="grad-text">data story</span></h1>
+    <p class="subtitle">Upload your WhatsApp chat export and get a colorful, analyst-grade snapshot of your relationship — timelines, heatmaps, top words, love-word counts and more. Made for two people who love each other and one of them who <em>also</em> loves a good dashboard.</p>
+
+    <div class="upload-card" id="dropzone">
+      <input type="file" id="fileInput" accept=".txt" hidden>
+      <div class="upload-icon">📄</div>
+      <p><strong>Drop your <code>_chat.txt</code> export here</strong> or click to choose a file</p>
+      <p class="muted small">WhatsApp → Chat → More options → Export chat → Without Media</p>
+    </div>
+
+    <div class="divider"><span>or</span></div>
+
+    <details class="paste-card">
+      <summary>Paste the exported text instead</summary>
+      <textarea id="pasteArea" rows="6" placeholder="12/03/24, 9:41 PM - Abraham: hey love ❤️&#10;12/03/24, 9:42 PM - Wife: hiii"></textarea>
+      <button id="pasteBtn" class="btn primary" type="button">Analyze pasted chat</button>
+    </details>
+
+    <button id="demoBtn" class="btn ghost" type="button">✨ Try it with sample data first</button>
+
+    <p class="privacy-note">🔒 Everything happens on this device. Your chat is never uploaded anywhere.</p>
+    <p id="parseError" class="error-msg" hidden></p>
+  </section>
+</main>
+
+<!-- ───────────────────────── DASHBOARD ───────────────────────── -->
+<main id="dashboard" class="dashboard" hidden>
+
+  <section class="dash-header">
+    <button id="startOverBtn" class="btn ghost small" type="button">← Start over</button>
+    <h1><span id="nameA">A</span> <span class="heart-x">×</span> <span id="nameB">B</span></h1>
+    <p id="dateRange" class="muted"></p>
+    <button id="printBtn" class="btn outline small" type="button">🖨️ Save as PDF</button>
+  </section>
+
+  <section class="stat-grid" id="statGrid" aria-label="Key statistics"></section>
+
+  <section class="card" id="timelineCard">
+    <div class="card-head">
+      <h2>Messages over time</h2>
+      <button class="table-toggle" data-target="timelineTable" type="button">View as table</button>
+    </div>
+    <p class="muted">Every month you two have talked, side by side.</p>
+    <div class="chart-wrap"><svg id="timelineChart" class="viz"></svg></div>
+    <div class="table-wrap" id="timelineTable" hidden></div>
+  </section>
+
+  <section class="card" id="heatmapCard">
+    <div class="card-head">
+      <h2>When we talk</h2>
+      <button class="table-toggle" data-target="heatmapTable" type="button">View as table</button>
+    </div>
+    <p class="muted">Darker = more messages sent in that hour, across all days.</p>
+    <div class="chart-wrap"><svg id="heatmapChart" class="viz"></svg></div>
+    <div class="table-wrap" id="heatmapTable" hidden></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card" id="initCard">
+      <div class="card-head">
+        <h2>Who starts it?</h2>
+        <button class="table-toggle" data-target="initTable" type="button">View as table</button>
+      </div>
+      <p class="muted">Who sends the first message of the day, most often.</p>
+      <div class="chart-wrap"><svg id="initChart" class="viz"></svg></div>
+      <div class="table-wrap" id="initTable" hidden></div>
+    </section>
+
+    <section class="card" id="responseCard">
+      <div class="card-head">
+        <h2>Reply speed</h2>
+        <button class="table-toggle" data-target="responseTable" type="button">View as table</button>
+      </div>
+      <p class="muted">Median time to reply once the other has texted.</p>
+      <div class="chart-wrap"><svg id="responseChart" class="viz"></svg></div>
+      <div class="table-wrap" id="responseTable" hidden></div>
+    </section>
+  </div>
+
+  <section class="card" id="emojiCard">
+    <div class="card-head">
+      <h2>Top emoji</h2>
+      <button class="table-toggle" data-target="emojiTable" type="button">View as table</button>
+    </div>
+    <div class="chart-wrap"><svg id="emojiChart" class="viz"></svg></div>
+    <div class="table-wrap" id="emojiTable" hidden></div>
+  </section>
+
+  <section class="card" id="wordCard">
+    <div class="card-head">
+      <h2>Words of the heart</h2>
+    </div>
+    <p class="muted">Sized by frequency, colored by who says it most.</p>
+    <div class="legend" id="wordLegend"></div>
+    <div class="word-cloud" id="wordCloud"></div>
+  </section>
+
+  <section class="card" id="loveCard">
+    <div class="card-head"><h2>Love, quantified</h2></div>
+    <div class="love-stats" id="loveStats"></div>
+  </section>
+
+  <section class="card" id="milestoneCard">
+    <div class="card-head"><h2>Milestones</h2></div>
+    <div class="timeline-rail" id="milestoneRail"></div>
+  </section>
+
+  <footer class="dash-footer">
+    <p>Made with 💗 — every number above came from your own words.</p>
+  </footer>
+</main>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
